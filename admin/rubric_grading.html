@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rubric Grading System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/styles.css" />
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Roboto', Arial, sans-serif;
+      background: linear-gradient(135deg, #e0f2fe 0%, #b3e5fc 100%);
+      min-height: 100vh;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    .grading-container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .page-header {
+      background: white;
+      padding: 32px;
+      border-radius: 16px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+      text-align: center;
+    }
+
+    .page-title {
+      font-size: 32px;
+      font-weight: 700;
+      margin: 0 0 8px 0;
+      color: #1e3a8a;
+    }
+
+    .page-subtitle {
+      font-size: 18px;
+      color: #64748b;
+      margin: 0;
+    }
+
+    .selectors-section {
+      background: white;
+      padding: 24px;
+      border-radius: 16px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    }
+
+    .selectors-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .selector-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .selector-label {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1e3a8a;
+    }
+
+    .selector-dropdown {
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 16px;
+      background: #f8fafc;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .selector-dropdown:focus {
+      outline: none;
+      border-color: #3b82f6;
+      background: white;
+    }
+
+    /* Rubric section styling */
+    .rubric-section {
+      background: white;
+      padding: 32px;
+      border-radius: 16px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    }
+
+    .rubric-title {
+      font-size: 24px;
+      font-weight: 600;
+      color: #1e3a8a;
+      margin: 0 0 32px 0;
+      text-align: center;
+    }
+
+    .criteria-grid {
+      display: grid;
+      gap: 24px;
+    }
+
+    .criterion-item {
+      background: #f8fafc;
+      padding: 24px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .criterion-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .criterion-name {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1e3a8a;
+    }
+
+    .criterion-score {
+      font-size: 20px;
+      font-weight: 700;
+      color: #3b82f6;
+      min-width: 40px;
+      text-align: center;
+    }
+
+    .slider-container {
+      position: relative;
+    }
+
+    .criterion-slider {
+      width: 100%;
+      height: 8px;
+      border-radius: 4px;
+      background: #e2e8f0;
+      outline: none;
+      cursor: pointer;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+    }
+
+    .criterion-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #3b82f6;
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
+      transition: all 0.2s ease;
+    }
+
+    .criterion-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+      box-shadow: 0 4px 8px rgba(59, 130, 246, 0.4);
+    }
+
+    .criterion-slider::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #3b82f6;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(59,130,246,0.3);
+    }
+
+    .slider-labels {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .ai-detection {
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+    }
+
+    .ai-toggle-container {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .ai-toggle {
+      position: relative;
+      width: 60px;
+      height: 32px;
+      background: #e2e8f0;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .ai-toggle.active {
+      background: #ef4444;
+    }
+
+    .ai-toggle-thumb {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 24px;
+      height: 24px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.3s ease;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .ai-toggle.active .ai-toggle-thumb {
+      transform: translateX(28px);
+    }
+
+    .ai-status-text {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1e3a8a;
+    }
+
+    /* Comments section */
+    .comments-section {
+      background: white;
+      padding: 24px;
+      border-radius: 16px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    }
+
+    .comments-label {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1e3a8a;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .comments-textarea {
+      width: 100%;
+      min-height: 120px;
+      padding: 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 16px;
+      font-family: inherit;
+      background: #f8fafc;
+      color: #334155;
+      resize: vertical;
+      transition: all 0.2s ease;
+    }
+
+    .comments-textarea:focus {
+      outline: none;
+      border-color: #3b82f6;
+      background: white;
+    }
+
+    /* Actions */
+    .actions-section {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+    }
+
+    .action-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 16px 32px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      transition: all 0.2s ease;
+    }
+
+    .submit-btn {
+      background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+      color: white;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(59,130,246,0.3);
+    }
+
+    .clear-btn {
+      background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+      color: white;
+    }
+
+    .clear-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(100,116,139,0.3);
+    }
+
+    /* Total Score */
+    .total-score {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 6px rgba(16,185,129,0.2);
+    }
+
+    .total-score-label {
+      font-size: 16px;
+      margin-bottom: 8px;
+      opacity: 0.9;
+    }
+
+    .total-score-value {
+      font-size: 32px;
+      font-weight: 700;
+    }
+
+    @media (max-width: 768px) {
+      .grading-container {
+        padding: 16px;
+      }
+
+      .selectors-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .actions-section {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .action-btn {
+        width: 100%;
+        max-width: 300px;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Navigation -->
+  <nav class="main-nav">
+    <div class="nav-container">
+      <a href="../index.html" class="nav-brand">
+        <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7z" />
+        </svg>
+        Rubric Grading
+      </a>
+      <ul class="nav-menu">
+        <li class="nav-item"><a href="../index.html" class="nav-link">← Back to Platform</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="grading-container">
+    <header class="page-header">
+      <h1 id="page-title" class="page-title">Rubric Grading System</h1>
+      <p id="page-subtitle" class="page-subtitle">Evaluate student submissions with detailed criteria</p>
+    </header>
+
+    <section class="selectors-section">
+      <div class="selectors-grid">
+        <div class="selector-group">
+          <label for="assignment-select" id="assignment-label" class="selector-label">Assignment</label>
+          <select id="assignment-select" class="selector-dropdown">
+            <option value="">Select Assignment</option>
+            <option value="research-paper">Research Paper - Due March 15</option>
+            <option value="case-study">Case Study Analysis - Due March 18</option>
+            <option value="final-project">Final Project - Due March 25</option>
+            <option value="programming">Programming Assignment - Due March 20</option>
+            <option value="ethics-essay">Ethics Essay - Due March 28</option>
+          </select>
+        </div>
+        <div class="selector-group">
+          <label for="student-select" id="student-label" class="selector-label">Student</label>
+          <select id="student-select" class="selector-dropdown">
+            <option value="">Select Student</option>
+            <option value="sarah-johnson">Sarah Johnson</option>
+            <option value="michael-chen">Michael Chen</option>
+            <option value="emily-rodriguez">Emily Rodriguez</option>
+            <option value="david-kim">David Kim</option>
+            <option value="jessica-thompson">Jessica Thompson</option>
+            <option value="alex-martinez">Alex Martinez</option>
+            <option value="lisa-wang">Lisa Wang</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="rubric-section">
+      <h2 class="rubric-title">Evaluation Criteria</h2>
+
+      <div class="total-score">
+        <div class="total-score-label">Total Score</div>
+        <div class="total-score-value" id="total-score">0/20</div>
+      </div>
+
+      <div class="criteria-grid">
+        <!-- Criterion: Originality -->
+        <div class="criterion-item">
+          <div class="criterion-header">
+            <span class="criterion-name">Originality</span>
+            <span class="criterion-score" id="originality-score">1</span>
+          </div>
+          <div class="slider-container">
+            <input type="range" id="originality-slider" class="criterion-slider" min="1" max="5" value="1" oninput="updateScore('originality', this.value)" />
+            <div class="slider-labels">
+              <span>Poor (1)</span>
+              <span>Fair (2)</span>
+              <span>Good (3)</span>
+              <span>Very Good (4)</span>
+              <span>Excellent (5)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Criterion: Effort -->
+        <div class="criterion-item">
+          <div class="criterion-header">
+            <span class="criterion-name">Effort</span>
+            <span class="criterion-score" id="effort-score">1</span>
+          </div>
+          <div class="slider-container">
+            <input type="range" id="effort-slider" class="criterion-slider" min="1" max="5" value="1" oninput="updateScore('effort', this.value)" />
+            <div class="slider-labels">
+              <span>Minimal (1)</span>
+              <span>Limited (2)</span>
+              <span>Adequate (3)</span>
+              <span>Strong (4)</span>
+              <span>Outstanding (5)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Detection Toggle -->
+        <div class="criterion-item ai-detection">
+          <div class="criterion-header">
+            <span class="criterion-name">AI Detected</span>
+          </div>
+          <div class="ai-toggle-container">
+            <div id="ai-toggle" class="ai-toggle" onclick="toggleAI()">
+              <div class="ai-toggle-thumb"></div>
+            </div>
+            <span id="ai-status" class="ai-status-text">No AI Detected</span>
+          </div>
+        </div>
+
+        <!-- Criterion: Critical Thinking -->
+        <div class="criterion-item">
+          <div class="criterion-header">
+            <span class="criterion-name">Critical Thinking</span>
+            <span class="criterion-score" id="thinking-score">1</span>
+          </div>
+          <div class="slider-container">
+            <input type="range" id="thinking-slider" class="criterion-slider" min="1" max="5" value="1" oninput="updateScore('thinking', this.value)" />
+            <div class="slider-labels">
+              <span>Weak (1)</span>
+              <span>Basic (2)</span>
+              <span>Solid (3)</span>
+              <span>Strong (4)</span>
+              <span>Exceptional (5)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Criterion: Satisfaction -->
+        <div class="criterion-item">
+          <div class="criterion-header">
+            <span class="criterion-name">Satisfaction</span>
+            <span class="criterion-score" id="satisfaction-score">1</span>
+          </div>
+          <div class="slider-container">
+            <input type="range" id="satisfaction-slider" class="criterion-slider" min="1" max="5" value="1" oninput="updateScore('satisfaction', this.value)" />
+            <div class="slider-labels">
+              <span>Poor (1)</span>
+              <span>Below Avg (2)</span>
+              <span>Average (3)</span>
+              <span>Above Avg (4)</span>
+              <span>Excellent (5)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="comments-section">
+      <label id="comments-label" class="comments-label" for="comments">Comments &amp; Feedback</label>
+      <textarea id="comments" class="comments-textarea" placeholder="Provide detailed feedback on the student's work, highlighting strengths and areas for improvement..."></textarea>
+    </section>
+
+    <section class="actions-section">
+      <button id="submit-btn" class="action-btn submit-btn" onclick="submitGrade()">
+        <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+        </svg>
+        <span id="submit-text">Submit Grade</span>
+      </button>
+      <button id="clear-btn" class="action-btn clear-btn" onclick="clearForm()">
+        <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+        </svg>
+        <span id="clear-text">Clear</span>
+      </button>
+    </section>
+  </main>
+
+  <script>
+    // Default config and variables
+    const defaultConfig = {
+      page_title: "Rubric Grading System",
+      page_subtitle: "Evaluate student submissions with detailed criteria",
+      assignment_label: "Assignment",
+      student_label: "Student",
+      comments_label: "Comments & Feedback",
+      submit_button_text: "Submit Grade",
+      clear_button_text: "Clear",
+      primary_color: "#3b82f6",
+      secondary_color: "#10b981",
+      accent_color: "#ef4444",
+      text_color: "#1e3a8a",
+      background_color: "#e0f2fe",
+      font_family: "Roboto"
+    };
+
+    let scores = {
+      originality: 1,
+      effort: 1,
+      thinking: 1,
+      satisfaction: 1
+    };
+
+    let aiDetected = false;
+
+    function updateScore(criterion, value) {
+      scores[criterion] = parseInt(value);
+      document.getElementById(criterion + '-score').textContent = value;
+      updateTotalScore();
+      updateSliderBackground(criterion + '-slider', value);
+    }
+
+    function updateTotalScore() {
+      const total = Object.values(scores).reduce((sum, score) => sum + score, 0);
+      document.getElementById('total-score').textContent = `${total}/20`;
+    }
+
+    function toggleAI() {
+      aiDetected = !aiDetected;
+      const toggle = document.getElementById('ai-toggle');
+      const status = document.getElementById('ai-status');
+
+      if (aiDetected) {
+        toggle.classList.add('active');
+        status.textContent = 'AI Detected';
+        status.style.color = '#ef4444';
+      } else {
+        toggle.classList.remove('active');
+        status.textContent = 'No AI Detected';
+        status.style.color = '#1e3a8a';
+      }
+    }
+
+    function submitGrade() {
+      const assignment = document.getElementById('assignment-select').value;
+      const student = document.getElementById('student-select').value;
+      const comments = document.getElementById('comments').value;
+
+      if (!assignment || !student) {
+        const submitBtn = document.getElementById('submit-btn');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = `
+          <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2C13.1 2 14 2.9 14 4v12c0 1.1-.9 2-2 2s-2-.9-2-2V4c0-1.1.9-2 2-2zm8.5 2.5c0-1.39-1.11-2.5-2.5-2.5s-2.5 1.11-2.5 2.5v10c0 1.39 1.11 2.5 2.5 2.5s2.5-1.11 2.5-2.5v-10zm-16 0c0-1.39-1.11-2.5-2.5-2.5S0 2.61 0 4v10c0 1.39 1.11 2.5 2.5 2.5s2.5-1.11 2.5-2.5V4z"/>
+          </svg>
+          Please select assignment and student
+        `;
+        setTimeout(() => {
+          submitBtn.innerHTML = originalText;
+        }, 2000);
+        return;
+      }
+
+      const submitBtn = document.getElementById('submit-btn');
+      const originalText = submitBtn.innerHTML;
+
+      submitBtn.innerHTML = `
+        <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+        </svg>
+        Submitting...
+      `;
+
+      submitBtn.disabled = true;
+
+      setTimeout(() => {
+        submitBtn.innerHTML = `
+          <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+          </svg>
+          Grade Submitted!
+        `;
+
+        setTimeout(() => {
+          submitBtn.innerHTML = originalText;
+          submitBtn.disabled = false;
+        }, 1500);
+      }, 1500);
+    }
+
+    function clearForm() {
+      document.getElementById('assignment-select').value = '';
+      document.getElementById('student-select').value = '';
+
+      scores = { originality: 1, effort: 1, thinking: 1, satisfaction: 1 };
+
+      ['originality-slider', 'effort-slider', 'thinking-slider', 'satisfaction-slider'].forEach(id => {
+        const slider = document.getElementById(id);
+        slider.value = 1;
+        updateSliderBackground(id, 1);
+      });
+
+      document.getElementById('originality-score').textContent = '1';
+      document.getElementById('effort-score').textContent = '1';
+      document.getElementById('thinking-score').textContent = '1';
+      document.getElementById('satisfaction-score').textContent = '1';
+
+      aiDetected = false;
+      document.getElementById('ai-toggle').classList.remove('active');
+      const status = document.getElementById('ai-status');
+      status.textContent = 'No AI Detected';
+      status.style.color = '#1e3a8a';
+
+      document.getElementById('comments').value = '';
+
+      updateTotalScore();
+
+      const clearBtn = document.getElementById('clear-btn');
+      const originalText = clearBtn.innerHTML;
+      clearBtn.innerHTML = `
+        <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+        </svg>
+        Cleared!
+      `;
+      setTimeout(() => {
+        clearBtn.innerHTML = originalText;
+      }, 1000);
+    }
+
+    // Dynamic slider background to visually fill progress
+    function updateSliderBackground(sliderId, value) {
+      const slider = document.getElementById(sliderId);
+      const min = slider.min;
+      const max = slider.max;
+      const percent = (value - min) / (max - min) * 100;
+      slider.style.background = `linear-gradient(to right, #3b82f6 0%, #3b82f6 ${percent}%, #e2e8f0 ${percent}%, #e2e8f0 100%)`;
+    }
+
+    // Initialize slider backgrounds on page load
+    document.addEventListener('DOMContentLoaded', () => {
+      ['originality-slider', 'effort-slider', 'thinking-slider', 'satisfaction-slider'].forEach(id => {
+        const slider = document.getElementById(id);
+        updateSliderBackground(id, slider.value);
+      });
+    });
+
+    async function onConfigChange(config) {
+      document.getElementById('page-title').textContent = config.page_title || defaultConfig.page_title;
+      document.getElementById('page-subtitle').textContent = config.page_subtitle || defaultConfig.page_subtitle;
+      document.getElementById('assignment-label').textContent = config.assignment_label || defaultConfig.assignment_label;
+      document.getElementById('student-label').textContent = config.student_label || defaultConfig.student_label;
+      document.getElementById('comments-label').textContent = config.comments_label || defaultConfig.comments_label;
+      document.getElementById('submit-text').textContent = config.submit_button_text || defaultConfig.submit_button_text;
+      document.getElementById('clear-text').textContent = config.clear_button_text || defaultConfig.clear_button_text;
+
+      document.body.style.background = `linear-gradient(135deg, ${config.background_color || defaultConfig.background_color} 0%, #b3e5fc 100%)`;
+      document.querySelector('.submit-btn').style.background = `linear-gradient(135deg, ${config.primary_color || defaultConfig.primary_color} 0%, ${config.primary_color || defaultConfig.primary_color}dd 100%)`;
+      document.querySelector('.total-score').style.background = `linear-gradient(135deg, ${config.secondary_color || defaultConfig.secondary_color} 0%, ${config.secondary_color || defaultConfig.secondary_color}dd 100%)`;
+
+      document.body.style.fontFamily = `'${config.font_family || defaultConfig.font_family}', Arial, sans-serif`;
+      document.querySelectorAll('.page-title, .criterion-name, .selector-label, .comments-label').forEach(el => {
+        el.style.color = config.text_color || defaultConfig.text_color;
+      });
+
+      document.querySelectorAll('.criterion-slider').forEach(slider => {
+        updateSliderBackground(slider.id, slider.value);
+      });
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange
+      });
+    }
+  </script>
+</body>
+
+</html>

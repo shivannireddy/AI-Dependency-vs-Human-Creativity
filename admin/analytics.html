@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Analytics & Reporting Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/styles.css" />
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Roboto', Arial, sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      min-height: 100vh;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    .dashboard-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .page-header {
+      background: white;
+      padding: 32px;
+      border-radius: 16px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      text-align: center;
+    }
+
+    .page-title {
+      font-size: 32px;
+      font-weight: 700;
+      margin: 0 0 8px 0;
+      color: #1e3a8a;
+    }
+
+    .page-subtitle {
+      font-size: 18px;
+      color: #64748b;
+      margin: 0;
+    }
+
+    .filter-bar {
+      background: white;
+      padding: 24px;
+      border-radius: 16px;
+      margin-bottom: 32px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .filter-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #1e3a8a;
+      margin: 0 0 20px 0;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .filter-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .filter-select {
+      padding: 12px 16px;
+      border: 2px solid #e5e7eb;
+      border-radius: 12px;
+      font-size: 14px;
+      background: #f9fafb;
+      color: #374151;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-select:focus {
+      outline: none;
+      border-color: #3b82f6;
+      background: white;
+    }
+
+    .charts-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+      gap: 24px;
+    }
+
+    .chart-panel {
+      background: white;
+      padding: 24px;
+      border-radius: 16px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chart-header {
+      margin-bottom: 20px;
+    }
+
+    .chart-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1e3a8a;
+      margin: 0;
+    }
+
+    .chart-content {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 300px;
+      position: relative;
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: #64748b;
+    }
+
+    /* Pie Chart Styling */
+    .pie-chart {
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: conic-gradient(
+        #3b82f6 0deg 144deg,
+        #10b981 144deg 252deg,
+        #fbbf24 252deg 360deg
+      );
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pie-chart::before {
+      content: '';
+      width: 80px;
+      height: 80px;
+      background: white;
+      border-radius: 50%;
+      position: absolute;
+    }
+
+    .pie-legend {
+      position: absolute;
+      right: -120px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 14px;
+      color: #374151;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend-color {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+    }
+
+    .legend-color.blue {
+      background: #3b82f6;
+    }
+
+    .legend-color.green {
+      background: #10b981;
+    }
+
+    .legend-color.yellow {
+      background: #fbbf24;
+    }
+
+    /* Bar Chart Styling */
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 16px;
+      height: 250px;
+      padding: 20px 0;
+    }
+
+    .bar-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bar {
+      width: 40px;
+      border-radius: 4px 4px 0 0;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+      cursor: pointer;
+    }
+
+    .bar:hover {
+      opacity: 0.8;
+      transform: translateY(-2px);
+    }
+
+    .bar.blue {
+      background: linear-gradient(to top, #1d4ed8, #3b82f6);
+    }
+
+    .bar.green {
+      background: linear-gradient(to top, #059669, #10b981);
+    }
+
+    .bar.yellow {
+      background: linear-gradient(to top, #d97706, #fbbf24);
+    }
+
+    .bar-label {
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .bar-value {
+      font-size: 12px;
+      color: #374151;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    /* Vertical Bar Chart Styles */
+    .vertical-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 20px;
+    }
+
+    .vertical-bar-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .vertical-bar-label {
+      min-width: 100px;
+      font-size: 14px;
+      color: #374151;
+      font-weight: 500;
+    }
+
+    .vertical-bar-track {
+      flex: 1;
+      height: 24px;
+      background: #f1f5f9;
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .vertical-bar-fill {
+      height: 100%;
+      border-radius: 12px;
+      transition: width 0.8s ease;
+      position: relative;
+    }
+
+    .vertical-bar-fill.blue {
+      background: linear-gradient(to right, #1d4ed8, #3b82f6);
+    }
+
+    .vertical-bar-fill.green {
+      background: linear-gradient(to right, #059669, #10b981);
+    }
+
+    .vertical-bar-fill.yellow {
+      background: linear-gradient(to right, #d97706, #fbbf24);
+    }
+
+    .vertical-bar-value {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 12px;
+      color: white;
+      font-weight: 600;
+    }
+
+    .chart-stats {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: #1e3a8a;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 768px) {
+      .dashboard-container {
+        padding: 16px;
+      }
+
+      .filter-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .charts-container {
+        grid-template-columns: 1fr;
+      }
+
+      .pie-legend {
+        position: static;
+        transform: none;
+        margin-top: 20px;
+        flex-direction: row;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      .chart-content {
+        min-height: 250px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Navigation -->
+  <nav class="main-nav">
+    <div class="nav-container">
+      <a href="../index.html" class="nav-brand">
+        <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7z" />
+        </svg>
+        Analytics Dashboard
+      </a>
+      <ul class="nav-menu">
+        <li class="nav-item"><a href="../index.html" class="nav-link">← Back to Platform</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="dashboard-container">
+    <header class="page-header">
+      <h1 id="page-title" class="page-title">Analytics & Reporting Dashboard</h1>
+      <p id="page-subtitle" class="page-subtitle">Comprehensive insights and data visualization</p>
+    </header>
+
+    <section class="filter-bar" aria-label="Filter data controls">
+      <h2 class="filter-title">Filter Data</h2>
+      <div class="filter-grid">
+        <div class="filter-group">
+          <label for="course-filter" id="course-filter-label" class="filter-label">Course</label>
+          <select id="course-filter" class="filter-select" onchange="updateCharts()">
+            <option value="all">All Courses</option>
+            <option value="cs101">CS 101 - Intro to Programming</option>
+            <option value="cs201">CS 201 - Data Structures</option>
+            <option value="cs301">CS 301 - Algorithms</option>
+            <option value="eng101">ENG 101 - Composition</option>
+            <option value="math201">MATH 201 - Statistics</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="date-filter" id="date-filter-label" class="filter-label">Date Range</label>
+          <select id="date-filter" class="filter-select" onchange="updateCharts()">
+            <option value="all">All Time</option>
+            <option value="week">Last Week</option>
+            <option value="month">Last Month</option>
+            <option value="semester">This Semester</option>
+            <option value="year">This Year</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="demographic-filter" id="demographic-filter-label" class="filter-label">Demographics</label>
+          <select id="demographic-filter" class="filter-select" onchange="updateCharts()">
+            <option value="all">All Students</option>
+            <option value="freshman">Freshmen</option>
+            <option value="sophomore">Sophomores</option>
+            <option value="junior">Juniors</option>
+            <option value="senior">Seniors</option>
+            <option value="graduate">Graduate Students</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="charts-container" aria-label="Data visualizations">
+      <div class="chart-panel" aria-labelledby="ai-usage-chart-title">
+        <div class="chart-header">
+          <h3 id="ai-usage-chart-title" class="chart-title">AI Usage Distribution</h3>
+        </div>
+        <div class="chart-content">
+          <div class="pie-chart" role="img" aria-label="AI Usage pie chart">
+            <div class="pie-legend">
+              <div class="legend-item">
+                <div class="legend-color blue"></div><span>No AI (40%)</span>
+              </div>
+              <div class="legend-item">
+                <div class="legend-color green"></div><span>Partial AI (30%)</span>
+              </div>
+              <div class="legend-item">
+                <div class="legend-color yellow"></div><span>Full AI (30%)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="chart-stats">
+          <div class="stat-item">
+            <div class="stat-value">847</div>
+            <div class="stat-label">Total Submissions</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">60%</div>
+            <div class="stat-label">AI Usage Rate</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-panel" aria-labelledby="satisfaction-chart-title">
+        <div class="chart-header">
+          <h3 id="satisfaction-chart-title" class="chart-title">Satisfaction by Major</h3>
+        </div>
+        <div class="chart-content">
+          <div class="bar-chart">
+            <div class="bar-group">
+              <div class="bar-value">8.5</div>
+              <div class="bar blue" style="height: 170px;"></div>
+              <div class="bar-label">Computer Science</div>
+            </div>
+            <div class="bar-group">
+              <div class="bar-value">7.8</div>
+              <div class="bar green" style="height: 156px;"></div>
+              <div class="bar-label">Engineering</div>
+            </div>
+            <div class="bar-group">
+              <div class="bar-value">7.2</div>
+              <div class="bar yellow" style="height: 144px;"></div>
+              <div class="bar-label">Business</div>
+            </div>
+            <div class="bar-group">
+              <div class="bar-value">6.9</div>
+              <div class="bar blue" style="height: 138px;"></div>
+              <div class="bar-label">Liberal Arts</div>
+            </div>
+            <div class="bar-group">
+              <div class="bar-value">8.1</div>
+              <div class="bar green" style="height: 162px;"></div>
+              <div class="bar-label">Mathematics</div>
+            </div>
+          </div>
+        </div>
+        <div class="chart-stats">
+          <div class="stat-item">
+            <div class="stat-value">7.7</div>
+            <div class="stat-label">Avg Satisfaction</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">5</div>
+            <div class="stat-label">Majors Tracked</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-panel" aria-labelledby="ai-types-chart-title">
+        <div class="chart-header">
+          <h3 id="ai-types-chart-title" class="chart-title">AI Types Used</h3>
+        </div>
+        <div class="chart-content">
+          <div class="vertical-bars">
+            <div class="vertical-bar-item">
+              <div class="vertical-bar-label">ChatGPT</div>
+              <div class="vertical-bar-track">
+                <div class="vertical-bar-fill blue" style="width: 85%;">
+                  <div class="vertical-bar-value">342</div>
+                </div>
+              </div>
+            </div>
+            <div class="vertical-bar-item">
+              <div class="vertical-bar-label">Claude</div>
+              <div class="vertical-bar-track">
+                <div class="vertical-bar-fill green" style="width: 65%;">
+                  <div class="vertical-bar-value">261</div>
+                </div>
+              </div>
+            </div>
+            <div class="vertical-bar-item">
+              <div class="vertical-bar-label">Copilot</div>
+              <div class="vertical-bar-track">
+                <div class="vertical-bar-fill yellow" style="width: 45%;">
+                  <div class="vertical-bar-value">181</div>
+                </div>
+              </div>
+            </div>
+            <div class="vertical-bar-item">
+              <div class="vertical-bar-label">Gemini</div>
+              <div class="vertical-bar-track">
+                <div class="vertical-bar-fill blue" style="width: 35%;">
+                  <div class="vertical-bar-value">141</div>
+                </div>
+              </div>
+            </div>
+            <div class="vertical-bar-item">
+              <div class="vertical-bar-label">Other</div>
+              <div class="vertical-bar-track">
+                <div class="vertical-bar-fill green" style="width: 25%;">
+                  <div class="vertical-bar-value">101</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="chart-stats">
+          <div class="stat-item">
+            <div class="stat-value">1026</div>
+            <div class="stat-label">Total AI Uses</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">5</div>
+            <div class="stat-label">AI Tools</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const defaultConfig = {
+      page_title: "Analytics & Reporting Dashboard",
+      page_subtitle: "Comprehensive insights and data visualization",
+      course_filter_label: "Course",
+      date_filter_label: "Date Range",
+      demographic_filter_label: "Demographics",
+      ai_usage_chart_title: "AI Usage Distribution",
+      satisfaction_chart_title: "Satisfaction by Major",
+      ai_types_chart_title: "AI Types Used",
+      primary_color: "#3b82f6",
+      secondary_color: "#10b981",
+      accent_color: "#fbbf24",
+      text_color: "#1e3a8a",
+      background_color: "#f0f9ff",
+      font_family: "Roboto"
+    };
+
+    function updateCharts() {
+      // Visual feedback during filter interaction
+      const charts = document.querySelectorAll('.chart-panel');
+      charts.forEach(chart => {
+        chart.style.opacity = '0.7';
+        setTimeout(() => {
+          chart.style.opacity = '1';
+        }, 300);
+      });
+
+      // Simulate update of stats (this can be replaced with actual data logic)
+      setTimeout(() => {
+        updateStatistics();
+      }, 300);
+    }
+
+    function updateStatistics() {
+      // For demo, values remain static or can be changed based on filters
+      // Example dynamic update could be implemented here
+      // This is a placeholder function
+    }
+
+    async function onConfigChange(config) {
+      document.getElementById('page-title').textContent = config.page_title || defaultConfig.page_title;
+      document.getElementById('page-subtitle').textContent = config.page_subtitle || defaultConfig.page_subtitle;
+      document.getElementById('course-filter-label').textContent = config.course_filter_label || defaultConfig.course_filter_label;
+      document.getElementById('date-filter-label').textContent = config.date_filter_label || defaultConfig.date_filter_label;
+      document.getElementById('demographic-filter-label').textContent = config.demographic_filter_label || defaultConfig.demographic_filter_label;
+      document.getElementById('ai-usage-chart-title').textContent = config.ai_usage_chart_title || defaultConfig.ai_usage_chart_title;
+      document.getElementById('satisfaction-chart-title').textContent = config.satisfaction_chart_title || defaultConfig.satisfaction_chart_title;
+      document.getElementById('ai-types-chart-title').textContent = config.ai_types_chart_title || defaultConfig.ai_types_chart_title;
+
+      // Update colors and fonts dynamically
+      document.body.style.background = `linear-gradient(135deg, ${config.background_color || defaultConfig.background_color} 0%, #e0f2fe 100%)`;
+
+      document.querySelector('.pie-chart').style.background = `conic-gradient(
+        ${config.primary_color || defaultConfig.primary_color} 0deg 144deg,
+        ${config.secondary_color || defaultConfig.secondary_color} 144deg 252deg,
+        ${config.accent_color || defaultConfig.accent_color} 252deg 360deg
+      )`;
+
+      document.body.style.fontFamily = `'${config.font_family || defaultConfig.font_family}', Arial, sans-serif`;
+
+      document.querySelectorAll('.page-title, .filter-title, .chart-title').forEach(el => {
+        el.style.color = config.text_color || defaultConfig.text_color;
+      });
+
+      document.querySelectorAll('.bar.blue, .vertical-bar-fill.blue').forEach(el => {
+        el.style.background = `linear-gradient(to top, ${config.primary_color}dd, ${config.primary_color})`;
+      });
+      document.querySelectorAll('.bar.green, .vertical-bar-fill.green').forEach(el => {
+        el.style.background = `linear-gradient(to top, ${config.secondary_color}dd, ${config.secondary_color})`;
+      });
+      document.querySelectorAll('.bar.yellow, .vertical-bar-fill.yellow').forEach(el => {
+        el.style.background = `linear-gradient(to top, ${config.accent_color}dd, ${config.accent_color})`;
+      });
+
+      document.querySelector('.legend-color.blue').style.background = config.primary_color || defaultConfig.primary_color;
+      document.querySelector('.legend-color.green').style.background = config.secondary_color || defaultConfig.secondary_color;
+      document.querySelector('.legend-color.yellow').style.background = config.accent_color || defaultConfig.accent_color;
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const bars = document.querySelectorAll('.bar');
+      bars.forEach(bar => {
+        bar.addEventListener('mouseenter', () => {
+          bar.style.transform = 'translateY(-4px)';
+        });
+        bar.addEventListener('mouseleave', () => {
+          bar.style.transform = 'translateY(0)';
+        });
+      });
+    });
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Assignment Manager</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/styles.css" />
+  <style>
+    /* Base styles ... (similar styles as your original with minor fixes and organization) */
+    body {
+      box-sizing: border-box;
+      margin: 0; padding: 0;
+      font-family: 'Roboto', Arial, sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      min-height: 100vh;
+    }
+    html, body { height: 100%; }
+
+    .dashboard-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .admin-header {
+      background: white;
+      padding: 24px 32px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .admin-title {
+      font-size: 28px;
+      font-weight: 700;
+      margin: 0;
+      color: #1f2937;
+    }
+
+    .admin-subtitle {
+      font-size: 16px;
+      color: #6b7280;
+      margin-top: 4px;
+    }
+
+    .new-assignment-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2);
+      transition: all 0.2s ease;
+    }
+    .new-assignment-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    .filters-section {
+      background: white;
+      padding: 20px 24px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .filters-container {
+      display: flex;
+      gap: 24px;
+      align-items: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 200px;
+    }
+
+    .filter-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: #374151;
+    }
+
+    .filter-select {
+      padding: 8px 12px;
+      border: 2px solid #e5e7eb;
+      border-radius: 6px;
+      font-size: 14px;
+      background: white;
+      color: #374151;
+      cursor: pointer;
+      transition: border-color 0.2s ease;
+    }
+
+    .filter-select:focus {
+      outline: none;
+      border-color: #2563eb;
+      background: white;
+    }
+
+    .table-section {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      margin-bottom: 32px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .assignments-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 14px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .assignments-table th,
+    .assignments-table td {
+      padding: 16px;
+      border-bottom: 1px solid #e5e7eb;
+      border-right: 1px solid #e5e7eb;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    .assignments-table th:last-child,
+    .assignments-table td:last-child {
+      border-right: none;
+    }
+
+    .assignments-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .assignments-table th {
+      background: #f9fafb;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .assignments-table tr:hover {
+      background: #f9fafb;
+    }
+
+    .type-badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: capitalize;
+    }
+
+    .type-badge.homework {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .type-badge.project {
+      background: #dcfce7;
+      color: #059669;
+    }
+
+    .type-badge.exam {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    .type-badge.quiz {
+      background: #fef3c7;
+      color: #d97706;
+    }
+
+    .type-badge.essay {
+      background: #f3e8ff;
+      color: #7c3aed;
+    }
+
+    .ai-status {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: capitalize;
+    }
+
+    .ai-allowed {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .ai-not-allowed {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .action-btn {
+      background: #f3f4f6;
+      border: none;
+      padding: 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      color: #6b7280;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .action-btn:hover {
+      background: #e5e7eb;
+      color: #374151;
+      transform: translateY(-1px);
+    }
+
+    .action-btn.edit:hover {
+      background: #dbeafe;
+      color: #2563eb;
+    }
+
+    .action-btn.delete:hover {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    @media (max-width: 768px) {
+      .dashboard-container {
+        padding: 16px;
+      }
+
+      .filters-container {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .filter-group {
+        min-width: 100%;
+      }
+
+      .assignments-table {
+        font-size: 12px;
+      }
+
+      .assignments-table th,
+      .assignments-table td {
+        padding: 8px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="main-nav">
+    <div class="nav-container">
+      <a href="../index.html" class="nav-brand">
+        <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7z" />
+        </svg>
+        Assignment Manager
+      </a>
+      <ul class="nav-menu">
+        <li class="nav-item"><a href="../index.html" class="nav-link">← Back to Platform</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="dashboard-container">
+    <header class="admin-header">
+      <div>
+        <h1 class="admin-title" id="admin-title">Assignment Manager</h1>
+        <p class="admin-subtitle">Manage and organize course assignments</p>
+      </div>
+      <button class="new-assignment-btn" onclick="createNewAssignment()" aria-label="Create New Assignment">
+        <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
+        </svg>
+        New Assignment
+      </button>
+    </header>
+
+    <section class="filters-section">
+      <div class="filters-container">
+        <div class="filter-group">
+          <label for="course-filter" class="filter-label">Course</label>
+          <select id="course-filter" class="filter-select" onchange="filterAssignments()">
+            <option value="all">All Courses</option>
+            <option value="cs101">CS 101 - Intro to Programming</option>
+            <option value="cs201">CS 201 - Data Structures</option>
+            <option value="cs301">CS 301 - Algorithms</option>
+            <option value="cs401">CS 401 - Software Engineering</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="type-filter" class="filter-label">Type</label>
+          <select id="type-filter" class="filter-select" onchange="filterAssignments()">
+            <option value="all">All Types</option>
+            <option value="homework">Homework</option>
+            <option value="project">Project</option>
+            <option value="exam">Exam</option>
+            <option value="quiz">Quiz</option>
+            <option value="essay">Essay</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="table-section">
+      <div class="table-container" role="region" aria-label="Assignments table">
+        <table class="assignments-table" aria-describedby="admin-title">
+          <thead>
+            <tr>
+              <th scope="col">Assignment</th>
+              <th scope="col">Type</th>
+              <th scope="col">Due Date</th>
+              <th scope="col">AI Allowed</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="assignments-tbody">
+            <tr data-course="cs101" data-type="homework">
+              <td class="assignment-name" id="assignment1-name">Programming Fundamentals</td>
+              <td><span class="type-badge homework">Homework</span></td>
+              <td id="assignment1-due">March 15, 2024</td>
+              <td><span class="ai-status ai-allowed">✓ Yes</span></td>
+              <td class="actions">
+                <button class="action-btn edit" onclick="editAssignment(1)" title="Edit Assignment" aria-label="Edit Programming Fundamentals assignment">
+                  <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
+                  </svg>
+                </button>
+                <button class="action-btn delete" onclick="deleteAssignment(1)" title="Delete Assignment" aria-label="Delete Programming Fundamentals assignment">
+                  <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" />
+                  </svg>
+                </button>
+              </td>
+            </tr>
+            <tr data-course="cs201" data-type="project">
+              <td class="assignment-name" id="assignment2-name">Binary Search Tree Implementation</td>
+              <td><span class="type-badge project">Project</span></td>
+              <td id="assignment2-due">March 18, 2024</td>
+              <td><span class="ai-status ai-not-allowed">✗ No</span></td>
+              <td class="actions">
+                <button class="action-btn edit" onclick="editAssignment(2)" title="Edit Assignment" aria-label="Edit Binary Search Tree Implementation assignment">
+                  <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
+                  </svg>
+                </button>
+                <button class="action-btn delete" onclick="deleteAssignment(2)" title="Delete Assignment" aria-label="Delete Binary Search Tree Implementation assignment">
+                  <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" />
+                  </svg>
+                </button>
+              </td>
+            </tr>
+            <tr data-course="cs301" data-type="exam">
+              <td class="assignment-name" id="assignment3-name">Midterm Examination</td>
+              <td><span class="type-badge exam">Exam</span></td>
+              <td id="assignment3-due">March 22, 2024</td>
+              <td><span class="ai-status ai-not-allowed">✗ No</span></td>
+              <td class="actions">
+                <button class="action-btn edit" onclick="editAssignment(3)" title="Edit Assignment" aria-label="Edit Midterm Examination assignment">
+                  <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
+                  </svg>
+                </button>
+                <button class="action-btn delete" onclick="deleteAssignment(3)" title="Delete Assignment" aria-label="Delete Midterm Examination assignment">
+                  <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" />
+                  </svg>
+                </button>
+              </td>
+            </tr>
+            <tr data-course="cs401" data-type="essay">
+              <td class="assignment-name" id="assignment4-name">Software Ethics Essay</td>
+              <td><span class="type-badge essay">Essay</span></td>
+              <td id="assignment4-due">March 25, 2024</td>
+              <td><span class="ai-status ai-allowed">✓ Yes</span></td>
+              <td class="actions">
+                <button class="action-btn edit" onclick="editAssignment(4)" title="Edit Assignment" aria-label="Edit Software Ethics Essay assignment">
+                  <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
+                  </svg>
+                </button>
+                <button class="action-btn delete" onclick="deleteAssignment(4)" title="Delete Assignment" aria-label="Delete Software Ethics Essay assignment">
+                  <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" />
+                  </svg>
+                </button>
+              </td>
+            </tr>
+            <tr data-course="cs101" data-type="quiz">
+              <td class="assignment-name" id="assignment5-name">Variables and Data Types Quiz</td>
+              <td><span class="type-badge quiz">Quiz</span></td>
+              <td id="assignment5-due">March 28, 2024</td>
+              <td><span class="ai-status ai-allowed">✓ Yes</span></td>
+              <td class="actions">
+                <button class="action-btn edit" onclick="editAssignment(5)" title="Edit Assignment" aria-label="Edit Variables and Data Types Quiz assignment">
+                  <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
+                  </svg>
+                </button>
+                <button class="action-btn delete" onclick="deleteAssignment(5)" title="Delete Assignment" aria-label="Delete Variables and Data Types Quiz assignment">
+                  <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" />
+                  </svg>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const defaultConfig = {
+      admin_title: "Assignment Manager",
+      assignment1_name: "Programming Fundamentals",
+      assignment1_due: "March 15, 2024",
+      assignment2_name: "Binary Search Tree Implementation",
+      assignment2_due: "March 18, 2024",
+      assignment3_name: "Midterm Examination",
+      assignment3_due: "March 22, 2024",
+      assignment4_name: "Software Ethics Essay",
+      assignment4_due: "March 25, 2024",
+      assignment5_name: "Variables and Data Types Quiz",
+      assignment5_due: "March 28, 2024",
+      primary_color: "#2563eb",
+      secondary_color: "#10b981",
+      accent_color: "#ef4444",
+      text_color: "#1f2937",
+      background_color: "#f5f7fa",
+      font_family: "Roboto"
+    };
+
+    function createNewAssignment() {
+      const button = event.target;
+      const originalText = button.innerHTML;
+
+      button.innerHTML = `
+                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                </svg>
+                Creating...
+            `;
+      button.disabled = true;
+
+      setTimeout(() => {
+        button.innerHTML = originalText;
+        button.disabled = false;
+      }, 1500);
+      console.log("New assignment creation simulated.");
+    }
+
+    function filterAssignments() {
+      const courseFilter = document.getElementById('course-filter').value;
+      const typeFilter = document.getElementById('type-filter').value;
+      const rows = document.querySelectorAll('#assignments-tbody tr');
+
+      rows.forEach(row => {
+        const courseMatch = courseFilter === 'all' || row.dataset.course === courseFilter;
+        const typeMatch = typeFilter === 'all' || row.dataset.type === typeFilter;
+        row.style.display = (courseMatch && typeMatch) ? '' : 'none';
+      });
+    }
+
+    function editAssignment(assignmentId) {
+      const button = event.target.closest('.action-btn');
+      const originalColor = button.style.color;
+      button.style.background = '#dbeafe';
+      button.style.color = '#2563eb';
+
+      setTimeout(() => {
+        button.style.background = '#f3f4f6';
+        button.style.color = originalColor;
+      }, 200);
+
+      console.log(`Editing assignment ${assignmentId}...`);
+    }
+
+    function deleteAssignment(assignmentId) {
+      const button = event.target.closest('.action-btn');
+      const originalColor = button.style.color;
+      button.style.background = '#fee2e2';
+      button.style.color = '#dc2626';
+
+      setTimeout(() => {
+        button.style.background = '#f3f4f6';
+        button.style.color = originalColor;
+      }, 200);
+
+      console.log(`Deleting assignment ${assignmentId}...`);
+    }
+
+    async function onConfigChange(config) {
+      document.querySelector('.admin-title').textContent = config.admin_title || defaultConfig.admin_title;
+      document.getElementById('assignment1-name').textContent = config.assignment1_name || defaultConfig.assignment1_name;
+      document.getElementById('assignment1-due').textContent = config.assignment1_due || defaultConfig.assignment1_due;
+      document.getElementById('assignment2-name').textContent = config.assignment2_name || defaultConfig.assignment2_name;
+      document.getElementById('assignment2-due').textContent = config.assignment2_due || defaultConfig.assignment2_due;
+      document.getElementById('assignment3-name').textContent = config.assignment3_name || defaultConfig.assignment3_name;
+      document.getElementById('assignment3-due').textContent = config.assignment3_due || defaultConfig.assignment3_due;
+      document.getElementById('assignment4-name').textContent = config.assignment4_name || defaultConfig.assignment4_name;
+      document.getElementById('assignment4-due').textContent = config.assignment4_due || defaultConfig.assignment4_due;
+      document.getElementById('assignment5-name').textContent = config.assignment5_name || defaultConfig.assignment5_name;
+      document.getElementById('assignment5-due').textContent = config.assignment5_due || defaultConfig.assignment5_due;
+
+      // Update colors
+      const primaryColor = config.primary_color || defaultConfig.primary_color;
+      const backgroundColor = config.background_color || defaultConfig.background_color;
+      document.body.style.background = `linear-gradient(135deg, ${backgroundColor} 0%, #c3cfe2 100%)`;
+      document.querySelector('.new-assignment-btn').style.background = `linear-gradient(135deg, ${primaryColor} 0%, ${primaryColor}dd 100%)`;
+
+      // Update font and text colors
+      document.body.style.fontFamily = `'${config.font_family || defaultConfig.font_family}', Arial, sans-serif`;
+      [...document.querySelectorAll('.admin-title, .assignment-name')].forEach(el => el.style.color = config.text_color || defaultConfig.text_color);
+    }
+
+    // Initialize the Element SDK for config updates
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange
+      });
+    }
+  </script>
+</body>
+</html>
